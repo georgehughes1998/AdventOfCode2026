@@ -10,4 +10,4 @@ WITH
 	waypoint_distances AS (
 		SELECT waypoint, previous_waypoint, 1 + (waypoint + 5 - previous_waypoint) % 6 as distance FROM waypoints_previous
 	)
-SELECT SUM(distance) AS day2part1 FROM waypoint_distances;
+SELECT SUM(distance) AS day2part2 FROM waypoint_distances;
