@@ -1,4 +1,6 @@
-\timing on
+\set day 2
+\set part 1
+\ir lib/timer-start.sql
 
 INSERT INTO results (
 	WITH 
@@ -8,5 +10,7 @@ INSERT INTO results (
 		waypoint_distances AS (
 			SELECT waypoint, previous_waypoint, 1 + (waypoint + 5 - previous_waypoint) % 6 as distance FROM waypoints_previous
 		)
-	SELECT 2, 1, SUM(distance) FROM waypoint_distances
-)
+	SELECT :day, :part, SUM(distance) FROM waypoint_distances
+);
+
+\ir lib/timer-end.sql

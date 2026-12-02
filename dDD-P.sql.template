@@ -1,0 +1,13 @@
+\set day 0
+\set part 0
+\ir lib/timer-start.sql
+
+--Body
+
+INSERT INTO results (
+	SELECT :day, :part, answer FROM input_table
+);
+
+--End Body
+
+\ir lib/timer-end.sql
