@@ -1,6 +1,6 @@
 CREATE TABLE forest_unparsed (line text);
 CREATE TABLE forest (x integer, y integer, is_tree boolean);
-COPY forest_unparsed FROM '/aoc/data/d03.txt' WITH (FORMAT text);
+COPY forest_unparsed FROM '/aoc/data/d03-test1.txt' WITH (FORMAT text);
 
 INSERT INTO forest(
 	WITH 
