@@ -25,11 +25,8 @@ INSERT INTO results (
 				JOIN trees f3 ON TRUE
 					AND f3.x = f0.x - (f1.y - f0.y)
 					AND f3.y = f0.y + (f1.x - f0.x)
-		),
-		four_coords_dedup AS (
-			SELECT DISTINCT array(SELECT UNNEST(ARRAY[c1, c2, c3, c4]) ORDER BY 1) FROM four_coords
 		)
-	SELECT :day, :part, COUNT(*) FROM four_coords_dedup
+	SELECT :day, :part, COUNT(*) FROM four_coords
 );
 
 
