@@ -2,8 +2,6 @@
 \set part 2
 \ir lib/timer-start.sql
 
---Body
-
 INSERT INTO results (
 	WITH		
 		trees AS (
@@ -28,7 +26,5 @@ INSERT INTO results (
 		)
 	SELECT :day, :part, COUNT(*) FROM four_coords
 );
-
-
 
 \ir lib/timer-end.sql
