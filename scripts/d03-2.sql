@@ -5,17 +5,7 @@
 --Body
 
 --INSERT INTO results (
-	WITH RECURSIVE
-		dimensions(size) AS (
-			VALUES((SELECT MAX(x) FROM forest), (SELECT MAX(y) FROM forest))
-		),
-		
-		counts(n) AS (
-			VALUES (1)
-		UNION ALL
-			SELECT n + 1 FROM counts WHERE n < (SELECT MAX(size) * MAX(size) FROM dimensions)
-		),
-		
+	WITH RECURSIVE		
 		trees AS (
 			SELECT x, y, is_tree FROM forest WHERE is_tree
 		),
@@ -34,6 +24,8 @@
 				JOIN trees f3 ON TRUE 
 					AND ((f3.x - f2.x) ^ 2 + (f3.y - f2.y) ^ 2) = (f2.x - f1.x) ^ 2 + (f2.y - f1.y) ^ 2
 					AND ((f0.x - f3.x) ^ 2 + (f0.y - f3.y) ^ 2) = (f3.x - f2.x) ^ 2 + (f3.y - f2.y) ^ 2
+					
+					AND ((f2.x - f0.x) ^ 2 + (f2.y - f0.y) ^ 2) = (f3.x - f1.x) ^ 2 + (f3.y - f1.y) ^ 2
 
 					AND (f3.x, f3.y) <> (f0.x, f0.y)
 					AND (f3.x, f3.y) <> (f1.x, f1.y)
