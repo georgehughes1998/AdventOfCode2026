@@ -16,43 +16,31 @@
 			SELECT n + 1 FROM counts WHERE n < (SELECT MAX(size) * MAX(size) FROM dimensions)
 		),
 		
-		coord_counts AS (
-			SELECT x, y, is_tree, n FROM forest CROSS JOIN counts WHERE is_tree
+		trees AS (
+			SELECT x, y, is_tree FROM forest WHERE is_tree
 		),
 		
 		four_coords AS (
-			SELECT (cc.x,cc.y) AS c1, (f1.x,f1.y) AS c2, (f2.x, f2.y) AS c3, (f3.x,f3.y) AS c4, n FROM coord_counts cc 
-				JOIN forest f1 ON TRUE
-					AND (f1.x - cc.x) ^ 2 + (f1.y - cc.y) ^ 2 = n
-					-- AND f1.y >= cc.y
-					-- AND f1.x > cc.x
-					AND f1.is_tree
-				JOIN forest f2 ON True 
-					AND (f2.x - f1.x) ^ 2 + (f2.y - f1.y) ^ 2 = n
-					-- AND abs(f2.x - f1.x) = abs(f1.y - cc.y)
-					-- AND abs(f2.y - f1.y) = abs(f1.x - cc.x)
-					-- AND f2.x >= f1.x
-					-- AND f2.y > f1.y
-					AND (f2.x, f2.y) <> (cc.x, cc.y)
-					AND f2.is_tree 
-				JOIN forest f3 ON TRUE 
-					AND (f3.x - f2.x) ^ 2 + (f3.y - f2.y) ^ 2 = n
-					AND (f3.x - cc.x) ^ 2 + (f3.y - cc.y) ^ 2 = n
+			SELECT (f0.x,f0.y) AS c1, (f1.x,f1.y) AS c2, (f2.x, f2.y) AS c3, (f3.x,f3.y) AS c4 FROM trees f0 
+				JOIN trees f1 ON TRUE
+					AND (f1.x, f1.y) <> (f0.x, f0.y)
+	
+				JOIN trees f2 ON True 
+					AND ((f2.x - f1.x) ^ 2 + (f2.y - f1.y) ^ 2) = (f1.x - f0.x) ^ 2 + (f1.y - f0.y) ^ 2
+
+					AND (f2.x, f2.y) <> (f0.x, f0.y)
+					AND (f2.x, f2.y) <> (f1.x, f1.y)
 					
-					-- AND abs(f3.x - f2.x) = abs(f2.y - f1.y)
-					-- AND abs(f3.y - f2.y) = abs(f2.x - f1.x)
-					-- 
-					-- AND abs(cc.x - f3.x) = abs(f3.y - f2.y)
-					-- AND abs(cc.y - f3.y) = abs(f3.x - f2.x)
-					-- AND f2.y >= f3.y
-					-- AND f3.x < f2.x
-					-- AND f3.x >= cc.x
-					-- AND cc.y < f3.y
-					
+				JOIN trees f3 ON TRUE 
+					AND ((f3.x - f2.x) ^ 2 + (f3.y - f2.y) ^ 2) = (f2.x - f1.x) ^ 2 + (f2.y - f1.y) ^ 2
+					AND ((f0.x - f3.x) ^ 2 + (f0.y - f3.y) ^ 2) = (f3.x - f2.x) ^ 2 + (f3.y - f2.y) ^ 2
+
+					AND (f3.x, f3.y) <> (f0.x, f0.y)
 					AND (f3.x, f3.y) <> (f1.x, f1.y)
-					AND f3.is_tree
+					AND (f3.x, f3.y) <> (f2.x, f2.y)
+					
 		)
-SELECT DISTINCT array(SELECT UNNEST(ARRAY[c1, c2, c3, c4]) ORDER BY 1), n FROM four_coords;
+SELECT DISTINCT array(SELECT UNNEST(ARRAY[c1, c2, c3, c4]) ORDER BY 1) FROM four_coords;
 
 
 \ir lib/timer-end.sql
