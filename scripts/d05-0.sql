@@ -9,7 +9,7 @@ CREATE TABLE buttons(
 	params text[]
 );
 
-COPY buttons_unparsed FROM '/aoc/data/d05-test1.txt' WITH (FORMAT text);
+COPY buttons_unparsed FROM '/aoc/data/d05.txt' WITH (FORMAT text);
 
 INSERT INTO
 		button_types (button_type, regexp, param_regexp) 
@@ -37,22 +37,24 @@ CREATE OR REPLACE FUNCTION f_divA(text, text)
   LANGUAGE sql IMMUTABLE AS
 'SELECT ($1::int / $2::int)::text ;';
 
-CREATE OR REPLACE FUNCTION f_AtoB(text, text, text)
-  RETURNS text
-  LANGUAGE sql IMMUTABLE AS
-'SELECT $3 ;';
+CREATE OR REPLACE FUNCTION f_AtoB(i text, from_char text, to_char text)
+  RETURNS text AS $$
+BEGIN
+	RETURN replace(i, from_char, to_char);
+END;
+$$ LANGUAGE plpgsql;
 
 CREATE OR REPLACE FUNCTION f_oct(text)
   RETURNS text
   LANGUAGE sql IMMUTABLE AS
 'SELECT to_oct($1::integer) ;';
 
--- TODO
 CREATE OR REPLACE FUNCTION f_bksp(text)
-  RETURNS text
-  LANGUAGE sql IMMUTABLE AS
-'SELECT $1 ;';
-
+  RETURNS text AS $$
+BEGIN
+	RETURN coalesce(nullif(left($1, -1), ''), 0::text);
+END;
+$$ LANGUAGE plpgsql;
 
 
 CREATE OR REPLACE FUNCTION f_apply(i text, button_type text, params text[]) RETURNS text AS $$
@@ -66,7 +68,7 @@ BEGIN
 					 params[2])
 					 WHEN button_type='[oct]' THEN f_oct(i)
 					 WHEN button_type='[bksp]' THEN f_bksp(i)
-					 ELSE '0'
+					 ELSE i
 			END;
 END;
 $$ LANGUAGE plpgsql;
