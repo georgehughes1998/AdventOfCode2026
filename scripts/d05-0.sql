@@ -24,17 +24,17 @@ INSERT INTO
 
 CREATE OR REPLACE FUNCTION f_A(text, text)
   RETURNS text
-  LANGUAGE sql IMMUTABLE AS
+  LANGUAGE sql AS
 'SELECT $1 || $2 ;';
 
 CREATE OR REPLACE FUNCTION f_multA(text, text)
   RETURNS text
-  LANGUAGE sql IMMUTABLE AS
+  LANGUAGE sql AS
 'SELECT ($1::int * $2::int)::text ;';
 
 CREATE OR REPLACE FUNCTION f_divA(text, text)
   RETURNS text
-  LANGUAGE sql IMMUTABLE AS
+  LANGUAGE sql AS
 'SELECT ($1::int / $2::int)::text ;';
 
 CREATE OR REPLACE FUNCTION f_AtoB(i text, from_char text, to_char text)
@@ -46,7 +46,7 @@ $$ LANGUAGE plpgsql;
 
 CREATE OR REPLACE FUNCTION f_oct(text)
   RETURNS text
-  LANGUAGE sql IMMUTABLE AS
+  LANGUAGE sql AS
 'SELECT to_oct($1::integer) ;';
 
 CREATE OR REPLACE FUNCTION f_bksp(text)
