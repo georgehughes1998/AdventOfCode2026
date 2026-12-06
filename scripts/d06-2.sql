@@ -22,32 +22,31 @@ WITH
 SELECT * FROM starting_positions;
 
 WITH RECURSIVE
-	middle_light AS (
-		SELECT result AS light FROM results WHERE day = 6 AND part = 1
+	-- middle_light AS (
+	-- 	SELECT result AS light FROM results WHERE day = 6 AND part = 1
+	-- ),
+	
+	light_count AS (
+		SELECT DISTINCT light1 AS light, COUNT(*) OVER (PARTITION BY light1) AS count FROM light_connections ORDER BY count, light
 	),
 	
-	light_search_start (light, x, y, dx, dy, is_corner) AS (
-			SELECT light, 0, 0, 0, 0, true FROM middle_light
-		UNION
-			SELECT lc.light2, (ROW_NUMBER() OVER ())::integer % 2, ((ROW_NUMBER() OVER ())::integer - 1) / 2, (ROW_NUMBER() OVER ())::integer % 2, ((ROW_NUMBER() OVER ())::integer - 1) / 2, false FROM middle_light ml JOIN light_connections lc ON ml.light = lc.light1
+	corner_light AS (
+		SELECT light FROM light_count WHERE count = 2 LIMIT 1
 	),
 	
-	light_search (light, x, y, dx, dy, is_corner) AS (
-			SELECT * FROM light_search_start
+	light_search (light, distance, is_corner) AS (
+			SELECT light, 0, true FROM corner_light
 		UNION ALL
 			SELECT lc.light2,
-						 x + dx * is_corner::integer + dy * (NOT is_corner)::integer,
-						 y + dy * is_corner::integer + dx * (NOT is_corner)::integer,
-						 dx,
-						 dy,
+						 distance + 1 * (NOT is_corner)::integer,
 						 NOT is_corner
 			FROM light_search ll JOIN light_connections lc ON ll.light = lc.light1
-	) CYCLE light SET ic_cycle USING path,
+	) CYCLE light SET is_cycle USING path,
 	
 	light_coords AS (
-		SELECT light, x, y, dx, dy, is_corner FROM light_search ORDER BY path
+		SELECT light, distance, is_corner FROM light_search ORDER BY path
 	)
-SELECT * FROM light_search LIMIT 20;
+SELECT * FROM light_search LIMIT 10;
 
 -- WITH RECURSIVE
 -- 	light_count AS (
