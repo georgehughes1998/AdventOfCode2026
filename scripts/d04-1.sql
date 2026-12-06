@@ -2,25 +2,17 @@
 \set part 1
 \ir lib/timer-start.sql
 
-SELECT * FROM barcodes;
-
-WITH RECURSIVE remove_illegible_colours (barcode, instruction_set) AS (
-		SELECT barcode, barcode FROM barcodes
-	UNION
-		SELECT barcode, regexp_replace(barcode, '\?', rc.r) FROM remove_illegible_colours AS ric CROSS JOIN LATERAL (SELECT DISTINCT regexp_split_to_table(ric.barcode, '') AS r) rc WHERE rc.r <> '?'
-)
-SELECT * FROM remove_illegible_colours;
-
--- WITH RECURSIVE instruction_sets(barcode, instruction_set) AS (
--- 		SELECT barcode, '' FROM barcodes
--- 	UNION ALL
--- 		SELECT barcode, instruction_set || it.instruction FROM instruction_sets CROSS JOIN instruction_types it WHERE regexp_match()
--- )
--- SELECT barcode, instruction_set FROM instruction_sets;
-
 -- INSERT INTO results (
--- 	SELECT :day, :part, null FROM (SELECT * FROM barcodes LIMIT 1)
+-- 	WITH RECURSIVE instruction_sets(barcode, instruction_set, matches) AS (
+-- 			SELECT barcode, '', false FROM barcodes
+-- 		UNION
+-- 			SELECT barcode, instruction_set || replace(substring(barcode FROM length(instruction_set) + 1 FOR 1), '?', instruction_types.instruction), repeat(instruction_set, 20) LIKE replace(barcode, '?', '_') || '%' FROM instruction_sets CROSS JOIN instruction_types WHERE NOT matches
+-- 			
+-- 	),
+-- 		barcode_mins AS (
+-- 			SELECT barcode, MIN(length(instruction_set)) - 1 AS min FROM instruction_sets WHERE matches GROUP BY barcode
+-- 		)
+-- 		SELECT :day, :part, SUM(min) FROM barcode_mins
 -- );
-
 
 \ir lib/timer-end.sql

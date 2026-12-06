@@ -2,7 +2,7 @@ CREATE TABLE barcodes_unparsed (barcode text);
 CREATE TABLE instruction_types (instruction char);
 CREATE TABLE barcodes (line integer, barcode text);
 
-COPY barcodes_unparsed FROM '/aoc/data/d04-test1.txt' WITH (FORMAT text);
+COPY barcodes_unparsed FROM '/aoc/data/d04.txt' WITH (FORMAT text);
 
 INSERT INTO instruction_types (instruction) VALUES
 	('r'),
