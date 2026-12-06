@@ -10,8 +10,7 @@ INSERT INTO instruction_types (instruction) VALUES
 	('y'),
 	('g'),
 	('b'),
-	('v'),
-	('_');
+	('v');
 
 INSERT INTO barcodes (
 	WITH 
