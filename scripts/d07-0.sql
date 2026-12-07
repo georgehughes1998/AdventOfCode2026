@@ -5,7 +5,7 @@ CREATE TABLE shovel_location(id1 text REFERENCES locations(id), id2 text REFEREN
 CREATE TABLE relative_locations(id text REFERENCES locations(id), id_from text REFERENCES locations(id), dx integer, dy integer);
 CREATE TABLE between_locations(id text REFERENCES locations(id), id1 text REFERENCES locations(id), id2 text REFERENCES locations(id));
 
-COPY location_instructions_unparsed FROM '/aoc/data/d07-test1.txt' WITH (FORMAT text);
+COPY location_instructions_unparsed FROM '/aoc/data/d07.txt' WITH (FORMAT text);
 
 WITH matches AS (
 	SELECT DISTINCT ((regexp_matches(line, '([A-Z]+)', 'g'))) AS match FROM location_instructions_unparsed
@@ -13,8 +13,6 @@ WITH matches AS (
 INSERT INTO locations (
 	SELECT match[1] FROM matches
 );
-
-SELECT * FROM locations;
 
 WITH matches AS (
 	SELECT ((regexp_matches(line, '(.+) is at ([0-9]+),([0-9]+)'))) AS match FROM location_instructions_unparsed

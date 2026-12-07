@@ -1,5 +1,5 @@
 CREATE TABLE results (day integer, 
 										  part integer, 
-										  result integer,
+										  result text,
 										  duration interval
 );
