@@ -66,16 +66,19 @@ WITH RECURSIVE
 			SELECT light, x FROM second_corner_light
 	),
 	
+	max_depth AS (
+		SELECT COUNT(id) AS n FROM lights
+	),
+	
 	light_coords_untransformed (light, x, y) AS (
 			SELECT light, x, 0 FROM first_row_lights
-		UNION ALL
+		UNION
 			SELECT lc.light2, x, y + 1
 			FROM light_coords_untransformed lcu
 			JOIN light_connections lc ON lc.light1 = lcu.light
-			WHERE lc.light2 NOT IN (SELECT light FROM first_row_lights)) 
-		CYCLE light SET is_cycle USING path
+			WHERE lc.light2 NOT IN (SELECT light FROM first_row_lights) AND y < (SELECT n FROM max_depth))
 			
-SELECT DISTINCT ON (light) light, x, y, path FROM light_coords_untransformed WHERE NOT is_cycle ORDER BY light, array_length(path, 1);
+SELECT DISTINCT ON (light) light, x, y FROM light_coords_untransformed ORDER BY light, y, x;
 
 
 \ir lib/timer-end.sql
