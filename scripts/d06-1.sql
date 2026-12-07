@@ -2,11 +2,12 @@
 \set part 1
 \ir lib/timer-start.sql
 
-WITH RECURSIVE
-	light_count AS (
+CREATE TABLE light_count (light integer REFERENCES lights(id), count integer);
+INSERT INTO light_count (
 		SELECT DISTINCT light1 AS light, COUNT(*) OVER (PARTITION BY light1) AS count FROM light_connections ORDER BY count, light
-	),
-	
+);
+
+WITH RECURSIVE
 	edge_lights AS (
 		SELECT light FROM light_count WHERE count IN (2, 3)
 	),

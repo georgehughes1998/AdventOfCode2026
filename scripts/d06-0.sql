@@ -2,7 +2,7 @@ CREATE TABLE light_connections_unparsed (line text);
 CREATE TABLE lights(id integer PRIMARY KEY);
 CREATE TABLE light_connections(light1 integer REFERENCES lights(id), light2 integer REFERENCES lights(id), PRIMARY KEY (light1, light2));
 
-COPY light_connections_unparsed FROM '/aoc/data/d06.txt' WITH (FORMAT text);
+COPY light_connections_unparsed FROM '/aoc/data/d06-test1.txt' WITH (FORMAT text);
 
 INSERT INTO lights (
 	SELECT DISTINCT ((regexp_matches(line, '[0-9]+', 'g'))[1])::integer FROM light_connections_unparsed

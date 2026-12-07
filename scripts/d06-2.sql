@@ -22,52 +22,56 @@ WITH
 SELECT * FROM starting_positions;
 
 WITH RECURSIVE
-	-- middle_light AS (
-	-- 	SELECT result AS light FROM results WHERE day = 6 AND part = 1
-	-- ),
-	
-	light_count AS (
-		SELECT DISTINCT light1 AS light, COUNT(*) OVER (PARTITION BY light1) AS count FROM light_connections ORDER BY count, light
+	first_corner_light AS (
+		SELECT light, 0 AS x 
+		FROM light_count 
+		WHERE count = 2 LIMIT 1
 	),
 	
-	corner_light AS (
-		SELECT light FROM light_count WHERE count = 2 LIMIT 1
+	corner_adjacent_light AS (
+		SELECT lc.light2 AS light, 1 AS x 
+		FROM first_corner_light cl 
+		JOIN light_connections lc ON cl.light = lc.light1 
+		JOIN light_count ON lc.light2 = light_count.light 
+		WHERE light_count.count = 3 LIMIT 1
 	),
 	
-	light_search (light, distance, is_corner) AS (
-			SELECT light, 0, true FROM corner_light
+	light_edges (light, x) AS (
+			SELECT light, x AS x FROM corner_adjacent_light
 		UNION ALL
-			SELECT lc.light2,
-						 distance + 1 * (NOT is_corner)::integer,
-						 NOT is_corner
-			FROM light_search ll JOIN light_connections lc ON ll.light = lc.light1
-	) CYCLE light SET is_cycle USING path,
+			SELECT lc.light2, x + 1 
+			FROM light_edges le 
+			JOIN light_connections lc ON lc.light1 = le.light 
+			JOIN light_count ON lc.light2 = light_count.light 
+			WHERE light_count.count = 3) 
+		CYCLE light SET is_cycle USING path,
+			
+	second_corner_light AS (
+		SELECT lc.light2 AS light, x + 1 AS x 
+		FROM light_edges le 
+		JOIN light_connections lc ON lc.light1 = le.light 
+		JOIN light_count ON lc.light2 = light_count.light 
+		WHERE light_count.count = 2 
+			AND lc.light2 NOT IN (SELECT light FROM first_corner_light) ORDER BY x DESC LIMIT 1
+	),
 	
-	light_coords AS (
-		SELECT light, distance, is_corner FROM light_search ORDER BY path
+	first_row_lights AS (
+			SELECT light, x 
+			FROM first_corner_light 
+		UNION 
+			SELECT light, x 
+			FROM light_edges 
+			WHERE NOT is_cycle 
+		UNION
+			SELECT light, x FROM second_corner_light
+	),
+	
+	light_coords_untransformed (light, x, y) AS (
+			SELECT light, x, 0 FROM first_row_lights
+		-- UNION ALL
+			
 	)
-SELECT * FROM light_search LIMIT 10;
+SELECT * FROM light_coords_untransformed ORDER BY x;
 
--- WITH RECURSIVE
--- 	light_count AS (
--- 		SELECT DISTINCT light1 AS light, COUNT(*) OVER (PARTITION BY light1) AS count FROM light_connections ORDER BY count, light
--- 	),
--- 	
--- 	edge_lights AS (
--- 		SELECT light FROM light_count WHERE count IN (2, 3)
--- 	),
--- 	
--- 	light_search AS (
--- 			SELECT * FROM edge_lights 
--- 		UNION
--- 			SELECT lc.light2 FROM light_search ls JOIN light_connections lc ON ls.light = lc.light1
--- 	),
--- 	
--- 	last_row AS (
--- 		SELECT ROW_NUMBER() OVER () AS id, light FROM light_search ORDER BY id DESC LIMIT 1
--- 	)
--- INSERT INTO results (
--- 	SELECT :day, :part, light FROM last_row
--- );
 
 \ir lib/timer-end.sql
