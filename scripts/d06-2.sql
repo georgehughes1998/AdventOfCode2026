@@ -58,7 +58,7 @@ WITH RECURSIVE
 	first_row_lights AS (
 			SELECT light, x 
 			FROM first_corner_light 
-		UNION 
+		UNION
 			SELECT light, x 
 			FROM light_edges 
 			WHERE NOT is_cycle 
@@ -68,10 +68,14 @@ WITH RECURSIVE
 	
 	light_coords_untransformed (light, x, y) AS (
 			SELECT light, x, 0 FROM first_row_lights
-		-- UNION ALL
+		UNION ALL
+			SELECT lc.light2, x, y + 1
+			FROM light_coords_untransformed lcu
+			JOIN light_connections lc ON lc.light1 = lcu.light
+			WHERE lc.light2 NOT IN (SELECT light FROM first_row_lights)) 
+		CYCLE light SET is_cycle USING path
 			
-	)
-SELECT * FROM light_coords_untransformed ORDER BY x;
+SELECT DISTINCT ON (light) light, x, y, path FROM light_coords_untransformed WHERE NOT is_cycle ORDER BY light, array_length(path, 1);
 
 
 \ir lib/timer-end.sql
