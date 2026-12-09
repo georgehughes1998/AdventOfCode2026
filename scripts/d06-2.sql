@@ -15,8 +15,8 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
-CREATE TABLE light_starting_positions (light integer REFERENCES lights(id), x integer, y integer, is_test boolean);
-INSERT INTO light_starting_positions (light, x, y, is_test) VALUES
+CREATE TABLE light_positions_transformed (light integer REFERENCES lights(id), x integer, y integer, is_test boolean);
+INSERT INTO light_positions_transformed (light, x, y, is_test) VALUES
 			(1, 11, 20, true), 
 			(2, 10, 22, true), 
 			(3, 12, 20, true),
@@ -73,6 +73,12 @@ INSERT INTO light_coords
 
 CALL extend_coords();
 SELECT * FROM light_coords ORDER BY x, y;
-SELECT * FROM light_starting_positions WHERE is_test;
+
+WITH light_positions_original AS (
+	SELECT * FROM light_coords WHERE light IN (SELECT light FROM light_positions_transformed) ORDER BY light
+)
+SELECT * FROM light_positions_original;
+
+SELECT light, x, y FROM light_positions_transformed WHERE is_test ORDER BY light;
 
 \ir lib/timer-end.sql
